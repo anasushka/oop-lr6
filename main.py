@@ -86,6 +86,13 @@ def swagger():
                     "tags": ["weather"],
                     "parameters": [
                         {
+                            "name": "provider",
+                            "in": "query",
+                            "type": "string",
+                            "enum": ["openweather", "google"],
+                            "description": "Choice of provider (optional)"
+                        },
+                        {
                             "name": "body",
                             "in": "body",
                             "schema": {

@@ -9,6 +9,6 @@ def get_provider(name: str = None):
     name = name.lower()
     
     if name == "google":
-        return GoogleWeatherProvider(api_key=os.getenv("GOOGLE_WEATHER_API_KEY"))
+        return GoogleWeatherProvider(api_key=os.getenv("GOOGLEWEATHER_API_KEY"))
     
     return OpenWeatherProvider(api_key=os.getenv("OPENWEATHER_API_KEY"))
