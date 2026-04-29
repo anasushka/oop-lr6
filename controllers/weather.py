@@ -17,6 +17,16 @@ class WeatherService:
         lat, lon = self.CITIES[city_name]
         return self.provider.get_weather(lat, lon)
 
+    def get_forecast(self, lat: float, lon: float) -> list:
+        return self.provider.get_forecast(lat, lon)
+
+    def get_forecast_by_city(self, city_name: str) -> list:
+        if city_name not in self.CITIES:
+            raise ValueError(f"City '{city_name}' is not supported")
+
+        lat, lon = self.CITIES[city_name]
+        return self.provider.get_forecast(lat, lon)
+
     def get_weather_multi(self, locations: list) -> list:
         results = []
         for loc in locations:
