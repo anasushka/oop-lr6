@@ -5,13 +5,18 @@ from shared.responses.success import SuccessResponse
 from service.weather_service import WeatherService
 
 class WeatherHandler:
-    # ИСПРАВЛЕНИЕ: Конструктор теперь принимает сервис снаружи
+
     def __init__(self, weather_service):
         self.controller = weather_service 
 
-    def handle_get_weather(self): # Убедись, что название совпадает с тем, что в тестах и main.py
+    def handle_get_weather(self): 
         try:
-            # 1. Проверка на POST/JSON (несколько локаций)
+
+            requested_provider = request.args.get('provider')
+            if requested_provider:
+                from main import get_provider 
+                self.controller.provider = get_provider(requested_provider)
+
             if request.is_json:
                 data = request.get_json()
                 locations = data.get("locations", [])
@@ -37,3 +42,4 @@ class WeatherHandler:
             return jsonify(StatusResponse(400, str(ve)).to_dict()), 400 
         except Exception as e:
             return jsonify(StatusResponse(500, str(e)).to_dict()), 500
+        
