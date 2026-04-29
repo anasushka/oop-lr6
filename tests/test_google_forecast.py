@@ -8,20 +8,16 @@ def test_google_forecast_normal():
     mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {
-        "forecastDays": [
+        "forecastHours": [
             {
-                "displayDate": {"year": 2026, "month": 4, "day": 29},
-                "maxTemperature": {"degrees": 22.0},
-                "daytimeForecast": {
-                    "weatherCondition": {"description": {"text": "Sunny"}}
-                }
+                "displayDateTime": {"year": 2026, "month": 4, "day": 29, "hours": 12, "minutes": 0, "seconds": 0},
+                "temperature": {"degrees": 22.0, "unit": "CELSIUS"},
+                "weatherCondition": {"description": {"text": "Sunny"}}
             },
             {
-                "displayDate": {"year": 2026, "month": 4, "day": 30},
-                "maxTemperature": {"degrees": 18.5},
-                "daytimeForecast": {
-                    "weatherCondition": {"description": {"text": "Cloudy"}}
-                }
+                "displayDateTime": {"year": 2026, "month": 4, "day": 29, "hours": 15, "minutes": 0, "seconds": 0},
+                "temperature": {"degrees": 18.5, "unit": "CELSIUS"},
+                "weatherCondition": {"description": {"text": "Cloudy"}}
             }
         ]
     }
@@ -30,10 +26,10 @@ def test_google_forecast_normal():
         forecast = provider.get_forecast(53.9, 27.5)
 
     assert len(forecast) == 2
-    assert forecast[0]["datetime"] == "2026-04-29"
+    assert forecast[0]["datetime"] == "2026-04-29 12:00"
     assert forecast[0]["temp"] == 22.0
     assert forecast[0]["description"] == "Sunny"
-    assert forecast[1]["datetime"] == "2026-04-30"
+    assert forecast[1]["datetime"] == "2026-04-29 15:00"
 
 def test_google_forecast_api_error():
     provider = GoogleWeatherProvider(api_key="test_api_key")
