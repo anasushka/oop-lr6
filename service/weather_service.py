@@ -1,17 +1,11 @@
 from providers.base import WeatherProvider
+from shared.config_cities import CITIES_CONFIG
 
 class WeatherService:
 
-    CITIES = {
-        "Shanghai": (31.2, 121.4),
-        "New York": (40.7128, -74.0060),
-        "London": (51.5074, -0.1278),
-        "Tokyo": (35.6895, 139.6917),
-        "Minsk": (53.9, 27.5)
-    }
-
     def __init__(self, provider: WeatherProvider):
         self.provider = provider
+        self.CITIES = CITIES_CONFIG
 
     def get_current_weather(self, lat: float, lon: float) -> dict:
         # Вызываем именно тот метод, который есть у провайдера!
@@ -23,3 +17,23 @@ class WeatherService:
 
         lat, lon = self.CITIES[city_name]
         return self.provider.get_weather(lat, lon)
+    
+    def get_weather_multi(self, locations: list) -> list:
+        results = []
+        for loc in locations:
+            if isinstance(loc, str):
+                if loc not in self.CITIES:
+                    raise ValueError(f"City '{loc}' is not supported")
+                lat, lon = self.CITIES[loc]
+                meta = {"city": loc}
+            elif isinstance(loc, dict) and "lat" in loc and "lon" in loc:  # Если это словарь с координатами
+                lat, lon = loc["lat"], loc["lon"]
+                meta = {"lat": lat, "lon": lon}
+            else:
+                raise ValueError("Invalid location format. Must be city name or dict with 'lat' and 'lon'.")
+            
+            weather = self.provider.get_weather(lat, lon)
+            weather.update(meta)  # Добавляем метаинформацию к результату
+            results.append(weather)
+
+        return results
