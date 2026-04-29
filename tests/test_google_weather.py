@@ -1,0 +1,22 @@
+import pytest
+from unittest.mock import Mock, patch
+from providers.google_weather import GoogleWeatherProvider  
+
+def test_google_weather_data_normal():
+    provider = GoogleWeatherProvider()
+    
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "data": {
+            "temp_c": 25,
+            "conditiontext": "Sunny"
+        }
+    }
+   
+    with patch('requests.get', return_value=mock_response):
+        weather = provider.get_weather(40.7128, -74.0060)
+
+    assert weather["temp"] == 25
+    assert weather["description"] == "Sunny"
+    assert weather["provider"] == "GoogleWeatherProvider"
