@@ -5,7 +5,7 @@ class GoogleWeatherProvider(WeatherProvider):
     def __init__(self, api_key: str):
         self.api_key = api_key
         self.base_url = "https://weather.googleapis.com/v1/currentConditions:lookup"
-        self.forecast_url = "https://weather.googleapis.com/v1/forecast:lookup"
+        self.forecast_url = "https://weather.googleapis.com/v1/forecast/hours:lookup"
 
     def get_weather(self, lat: float, lon: float) -> dict:
         params = {
@@ -37,9 +37,9 @@ class GoogleWeatherProvider(WeatherProvider):
         data = response.json()
         return [
             {
-                "datetime": f"{day['displayDate']['year']}-{day['displayDate']['month']:02d}-{day['displayDate']['day']:02d}",
-                "temp": day["maxTemperature"]["degrees"],
-                "description": day["daytimeForecast"]["weatherCondition"]["description"]["text"]
+                "datetime": f"{h['displayDateTime']['year']}-{h['displayDateTime']['month']:02d}-{h['displayDateTime']['day']:02d} {h['displayDateTime']['hours']:02d}:00",
+                "temp": h["temperature"]["degrees"],
+                "description": h["weatherCondition"]["description"]["text"]
             }
-            for day in data["forecastDays"]
+            for h in data["forecastHours"]
         ]
