@@ -43,9 +43,9 @@ def test_get_multiple_weather():
     
     service = WeatherService(provider=mock_provider)
 
-    cities = ["Minsk", {"lat": 51.5074, "lon": -0.1278}]  # Minsk и координаты Лондона
+    locations = ["Minsk", {"lat": 51.5074, "lon": -0.1278}]  # Minsk и координаты Лондона
 
-    results = service.get_weather_multi(cities)
+    results = service.get_weather_multi(locations)
     
     assert len(results) == 2
     assert results[0]["city"] == "Minsk"
