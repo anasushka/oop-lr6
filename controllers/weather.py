@@ -1,15 +1,38 @@
-from decimal import Decimal
-from typing import Tuple, Optional
-from clients.weather_data_client import WeatherDataClient
-from models.weather.get import CurrentWeather
+from clients.base import WeatherProvider
+from shared.config_cities import CITIES_CONFIG
 
-class CurrentWeatherController:
-    def __init__(self, client: WeatherDataClient):
-        self.client = client
-    
-    def get_current_weather(self, lat: Decimal, lon: Decimal) -> Tuple[CurrentWeather, Optional[Exception]]:
-        temperature, err = self.client.location_current_temperature(lat, lon)
-        if err:
-            return CurrentWeather(Decimal('0')), err
-        
-        return CurrentWeather(temperature), None
+class WeatherService:
+
+    def __init__(self, provider: WeatherProvider):
+        self.provider = provider
+        self.CITIES = CITIES_CONFIG
+
+    def get_current_weather(self, lat: float, lon: float) -> dict:
+        return self.provider.get_weather(lat, lon)
+
+    def get_weather_by_city(self, city_name: str) -> dict:
+        if city_name not in self.CITIES:
+            raise ValueError(f"City '{city_name}' is not supported")
+
+        lat, lon = self.CITIES[city_name]
+        return self.provider.get_weather(lat, lon)
+
+    def get_weather_multi(self, locations: list) -> list:
+        results = []
+        for loc in locations:
+            if isinstance(loc, str):
+                if loc not in self.CITIES:
+                    raise ValueError(f"City '{loc}' is not supported")
+                lat, lon = self.CITIES[loc]
+                meta = {"city": loc}
+            elif isinstance(loc, dict) and "lat" in loc and "lon" in loc:
+                lat, lon = loc["lat"], loc["lon"]
+                meta = {"lat": lat, "lon": lon}
+            else:
+                raise ValueError("Invalid location format. Must be city name or dict with 'lat' and 'lon'.")
+
+            weather = self.provider.get_weather(lat, lon)
+            weather.update(meta)
+            results.append(weather)
+
+        return results

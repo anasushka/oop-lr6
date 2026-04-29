@@ -1,5 +1,5 @@
 import pytest
-from providers.openweather import OpenWeatherProvider
+from clients.openweather import OpenWeatherProvider
 
 def test_openweather_initialization():
     key = "fake_api_key"

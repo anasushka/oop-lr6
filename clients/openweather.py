@@ -1,25 +1,23 @@
-import json
 import requests
-from decimal import Decimal
-from clients.weather_data_client import WeatherDataClient
+from .base import WeatherProvider
 
-class OpenWeatherClient(WeatherDataClient):
-    def __init__(self, api_key: str, base_url: str):
+class OpenWeatherProvider(WeatherProvider):
+    def __init__(self, api_key: str):
         self.api_key = api_key
-        self.base_url = base_url
-    
-    def location_current_temperature(self, lat: Decimal, lon: Decimal):
-        url = f"{self.base_url}?lat={lat}&lon={lon}&appid={self.api_key}&units=metric"
-        
-        try:
-            resp = requests.get(url)
-            if resp.status_code != 200:
-                return Decimal('0'), Exception(f"openweather returned bad status: {resp.status_code}")
-            
-            data = resp.json()
-            temp = Decimal(str(data['main']['temp']))
-            return temp, None
-        except requests.RequestException as e:
-            return Decimal('0'), Exception(f"failed to call openweather: {e}")
-        except (KeyError, ValueError) as e:
-            return Decimal('0'), Exception(f"failed to decode response: {e}")
+        self.base_url = "https://api.openweathermap.org/data/2.5/weather"
+
+    def get_weather(self, lat: float, lon: float) -> dict:
+        params = {
+            "lat": lat,
+            "lon": lon,
+            "appid": self.api_key,
+            "units": "metric"
+        }
+        response = requests.get(self.base_url, params=params)
+        response.raise_for_status()
+        data = response.json()
+        return {
+            "temp": data["main"]["temp"],
+            "description": data["weather"][0]["description"],
+            "provider": "OpenWeather"
+        }

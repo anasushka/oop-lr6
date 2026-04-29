@@ -1,7 +1,7 @@
 from flask import request, jsonify
 from shared.responses.status import StatusResponse
 from shared.responses.success import SuccessResponse
-from providers.factory import get_provider # Импортируем из фабрики
+from clients.factory import get_provider
 
 class WeatherHandler:
     def __init__(self, weather_service):
@@ -20,7 +20,6 @@ class WeatherHandler:
                     result = self.controller.get_weather_multi(locations)
                     return jsonify(SuccessResponse(200, "Success", result).to_dict()), 200
                
-            # 3. Параметры запроса (City или Coords)
             city = request.args.get('city')
             lat = request.args.get('lat')
             lon = request.args.get('lon')

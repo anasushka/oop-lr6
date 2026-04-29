@@ -3,9 +3,9 @@ from flask import Flask
 from flask_swagger_ui import get_swaggerui_blueprint
 from dotenv import load_dotenv
 
-from service.weather_service import WeatherService
+from controllers.weather import WeatherService
 from api.weather import WeatherHandler
-from providers.factory import get_provider
+from clients.factory import get_provider
 
 load_dotenv()
 app = Flask(__name__)

@@ -1,7 +1,7 @@
 from typing import List
 
 import pytest
-from service.weather_service import WeatherService
+from controllers.weather import WeatherService
 from unittest.mock import MagicMock
 
 def test_service_usue_injected_provider():

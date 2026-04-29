@@ -1,5 +1,5 @@
 import pytest
-from providers.base import WeatherProvider
+from clients.base import WeatherProvider
 
 def test_cannot_instantiate_base_provider():
     with pytest.raises(TypeError):

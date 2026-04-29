@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from providers.google_weather import GoogleWeatherProvider
+from clients.google_weather import GoogleWeatherProvider
 
 def test_google_weather_data_normal():
     provider = GoogleWeatherProvider(api_key="test_api_key")

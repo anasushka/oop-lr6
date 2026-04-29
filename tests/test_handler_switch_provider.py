@@ -2,7 +2,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 from flask import Flask
 from api.weather import WeatherHandler
-from providers.google_weather import GoogleWeatherProvider
+from clients.google_weather import GoogleWeatherProvider
 
 def test_handler_switch_provider():
     mock_service = MagicMock()
