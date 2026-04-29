@@ -1,9 +1,9 @@
 import pytest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, patch
 from providers.google_weather import GoogleWeatherProvider  
 
 def test_google_weather_data_normal():
-    provider = GoogleWeatherProvider()
+    provider = GoogleWeatherProvider(api_key="test_api_key")
     
     mock_response = MagicMock()
     mock_response.status_code = 200
