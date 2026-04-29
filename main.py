@@ -11,26 +11,31 @@ load_dotenv()
 app = Flask(__name__)
 
 def bootstrap():
-    provider = get_provider() 
+    provider = get_provider()
     service = WeatherService(provider=provider)
     return WeatherHandler(service)
 
 weather_handler = bootstrap()
 
-# Swagger UI configuration
 SWAGGER_URL = '/swagger'
 API_URL = '/swagger.json'
 swaggerui_blueprint = get_swaggerui_blueprint(
     SWAGGER_URL,
     API_URL,
-    config={
-        'app_name': "Weather Example API"
-    }
+    config={'app_name': "Weather Example API"}
 )
 app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
 
-@app.route('/api/v1/weather', methods=['GET', 'POST'])
+@app.route('/api/v1/weather', methods=['GET'])
 def get_weather():
+    return weather_handler.handle_get_weather()
+
+@app.route('/api/v1/weather/locations', methods=['POST'])
+def get_weather_multi():
+    return weather_handler.handle_get_weather()
+
+@app.route('/api/v1/weather/coordinates', methods=['GET'])
+def get_weather_by_coords():
     return weather_handler.handle_get_weather()
 
 @app.route('/swagger.json')
@@ -46,7 +51,7 @@ def swagger():
         "paths": {
             "/weather": {
                 "get": {
-                    "summary": "Get Weather (City or Coords)",
+                    "summary": "Get Weather by City",
                     "tags": ["weather"],
                     "parameters": [
                         {
@@ -60,18 +65,41 @@ def swagger():
                             "name": "city",
                             "in": "query",
                             "type": "string",
+                            "required": True,
                             "description": "City name (Minsk, London, Tokyo, Shanghai, Warsaw)"
+                        }
+                    ],
+                    "responses": {
+                        "200": {"description": "Successful request"},
+                        "400": {"description": "Invalid parameters"},
+                        "500": {"description": "Server error"}
+                    }
+                }
+            },
+            "/weather/coordinates": {
+                "get": {
+                    "summary": "Get Weather by Coordinates",
+                    "tags": ["weather"],
+                    "parameters": [
+                        {
+                            "name": "provider",
+                            "in": "query",
+                            "type": "string",
+                            "enum": ["openweather", "google"],
+                            "description": "Choice of provider (optional)"
                         },
                         {
                             "name": "lat",
                             "in": "query",
-                            "type": "string",
+                            "type": "number",
+                            "required": True,
                             "description": "Latitude"
                         },
                         {
                             "name": "lon",
                             "in": "query",
-                            "type": "string",
+                            "type": "number",
+                            "required": True,
                             "description": "Longitude"
                         }
                     ],
@@ -80,7 +108,9 @@ def swagger():
                         "400": {"description": "Invalid parameters"},
                         "500": {"description": "Server error"}
                     }
-                },
+                }
+            },
+            "/weather/locations": {
                 "post": {
                     "summary": "Get Weather for Multiple Locations",
                     "tags": ["weather"],
@@ -124,5 +154,6 @@ def swagger():
             }
         }
     }
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=8080)
