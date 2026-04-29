@@ -1,5 +1,5 @@
 import pytest
-from providers.openweather import OpenWeatherProvider       
+from providers.openweather import OpenWeatherProvider
 
 def test_openweather_initialization():
     key = "fake_api_key"
@@ -8,4 +8,4 @@ def test_openweather_initialization():
 
 def test_openweather_format():
     provider = OpenWeatherProvider(api_key = "test")
-    assert hasattr(provider, "get_weather") 
+    assert hasattr(provider, "get_weather")
