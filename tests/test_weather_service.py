@@ -13,3 +13,24 @@ def test_service_usue_injected_provider():
 
     mock_provider.get_weather.assert_called_once_with(lat, lon)
     assert result["temp"] == 25
+
+
+def test_get_weather_by_city():
+    mock_provider = MagicMock()
+    mock_provider.get_weather.return_value = {"temp": 30, "provider": "FakeCity"}
+    
+    service = WeatherService(provider=mock_provider)
+
+    city_name = "Minsk"
+    result = service.get_weather_by_city(city_name)
+
+    assert result["temp"] == 30
+    mock_provider.get_weather.assert_called_once_with(53.9, 27.5)
+
+def test_get_weather_by_unknown_city():
+    mock_provider = MagicMock()
+    service = WeatherService(provider=mock_provider)
+
+
+    with pytest.raises(ValueError):
+        service.get_weather_by_city("Moscow")
