@@ -38,6 +38,14 @@ def get_weather_multi():
 def get_weather_by_coords():
     return weather_handler.handle_get_weather()
 
+@app.route('/api/v1/forecast', methods=['GET'])
+def get_forecast_by_city():
+    return weather_handler.handle_get_forecast()
+
+@app.route('/api/v1/forecast/coordinates', methods=['GET'])
+def get_forecast_by_coords():
+    return weather_handler.handle_get_forecast()
+
 @app.route('/swagger.json')
 def swagger():
     return {
@@ -80,6 +88,67 @@ def swagger():
                 "get": {
                     "summary": "Get Weather by Coordinates",
                     "tags": ["weather"],
+                    "parameters": [
+                        {
+                            "name": "provider",
+                            "in": "query",
+                            "type": "string",
+                            "enum": ["openweather", "google"],
+                            "description": "Choice of provider (optional)"
+                        },
+                        {
+                            "name": "lat",
+                            "in": "query",
+                            "type": "number",
+                            "required": True,
+                            "description": "Latitude"
+                        },
+                        {
+                            "name": "lon",
+                            "in": "query",
+                            "type": "number",
+                            "required": True,
+                            "description": "Longitude"
+                        }
+                    ],
+                    "responses": {
+                        "200": {"description": "Successful request"},
+                        "400": {"description": "Invalid parameters"},
+                        "500": {"description": "Server error"}
+                    }
+                }
+            },
+            "/forecast": {
+                "get": {
+                    "summary": "Get Forecast by City",
+                    "tags": ["forecast"],
+                    "parameters": [
+                        {
+                            "name": "provider",
+                            "in": "query",
+                            "type": "string",
+                            "enum": ["openweather", "google"],
+                            "description": "Choice of provider (optional)"
+                        },
+                        {
+                            "name": "city",
+                            "in": "query",
+                            "type": "string",
+                            "required": True,
+                            "description": "City name (Minsk, London, Tokyo, Shanghai, Warsaw)"
+                        }
+                    ],
+                    "responses": {
+                        "200": {"description": "Successful request"},
+                        "400": {"description": "Invalid parameters"},
+                        "500": {"description": "Server error"}
+                    }
+                }
+            },
+            "/forecast/coordinates": {
+                "get": {
+                    "summary": "Get Forecast by Coordinates",
+                    "tags": ["forecast"],
                     "parameters": [
                         {
                             "name": "provider",
