@@ -2,11 +2,30 @@ from flask import Flask
 from flask_swagger_ui import get_swaggerui_blueprint
 import os
 from dotenv import load_dotenv
+
+from service.weather_service import WeatherService
+from providers.openweather import OpenWeatherProvider
+from providers.google_weather import GoogleWeatherProvider
 from api.weather import WeatherHandler
+
 
 load_dotenv()
 
 app = Flask(__name__)
+
+def bootstrap():
+    mode = os.getenv("WEATHER_MODE", "openweather").lower()
+    if mode == "openweather":
+        openweather_key = os.getenv("OPENWEATHER_API_KEY")
+        provider = OpenWeatherProvider(api_key=openweather_key)
+    elif mode == "google":
+        google_key = os.getenv("GOOGLE_WEATHER_API_KEY")
+        provider = GoogleWeatherProvider(api_key=google_key)
+    
+    service = WeatherService(provider=provider)
+    return WeatherHandler(service)
+
+weather_handler = bootstrap()
 
 # Swagger UI configuration
 SWAGGER_URL = '/swagger'
@@ -20,92 +39,53 @@ swaggerui_blueprint = get_swaggerui_blueprint(
 )
 app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
 
-weather_handler = WeatherHandler()
-
-@app.route('/api/v1/weather', methods=['GET'])
-def get_current_weather():
-    return weather_handler.handle_get_current_weather()
+@app.route('/api/v1/weather', methods=['GET', 'POST']) # Добавили POST
+def get_weather():
+    return weather_handler.handle_get_weather()
 
 @app.route('/swagger.json')
 def swagger():
+    # Сюда стоит добавить описание новых параметров: 
+    # 'city' в query и 'locations' в body для POST
     return {
         "swagger": "2.0",
         "info": {
-            "title": "Weather Example API",
-            "version": "1.0",
-            "description": ""
+            "title": "Weather Professional API",
+            "version": "1.1",
+            "description": "API с поддержкой нескольких провайдеров и поиском по городам"
         },
         "basePath": "/api/v1",
         "paths": {
             "/weather": {
                 "get": {
-                    "summary": "Get Current Weather",
-                    "description": "Returns current weather for given coordinates",
+                    "summary": "Get Weather (City or Coords)",
                     "tags": ["weather"],
-                    "produces": ["application/json"],
+                    "parameters": [
+                        {"name": "city", "in": "query", "type": "string", "description": "Name of the city (Minsk, Tokyo, etc.)"},
+                        {"name": "lat", "in": "query", "type": "string", "description": "Latitude"},
+                        {"name": "lon", "in": "query", "type": "string", "description": "Longitude"}
+                    ],
+                    "responses": {"200": {"description": "Success"}}
+                },
+                "post": {
+                    "summary": "Get Multiple Locations",
+                    "tags": ["weather"],
                     "parameters": [
                         {
-                            "name": "lat",
-                            "in": "query",
-                            "type": "string",
-                            "required": True,
-                            "default": "18.300231990440125",
-                            "description": "Latitude"
-                        },
-                        {
-                            "name": "lon",
-                            "in": "query",
-                            "type": "string",
-                            "required": True,
-                            "default": "-64.8251590359234",
-                            "description": "Longitude"
+                            "name": "body",
+                            "in": "body",
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "locations": {
+                                        "type": "array",
+                                        "items": {"type": "string", "example": "Minsk"}
+                                    }
+                                }
+                            }
                         }
                     ],
-                    "responses": {
-                        "200": {
-                            "description": "OK",
-                            "schema": {
-                                "$ref": "#/definitions/SuccessResponse"
-                            }
-                        },
-                        "400": {
-                            "description": "Bad Request",
-                            "schema": {
-                                "$ref": "#/definitions/StatusResponse"
-                            }
-                        },
-                        "500": {
-                            "description": "Internal Server Error",
-                            "schema": {
-                                "$ref": "#/definitions/StatusResponse"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "definitions": {
-            "StatusResponse": {
-                "type": "object",
-                "properties": {
-                    "code": {"type": "integer"},
-                    "message": {"type": "string"}
-                }
-            },
-            "SuccessResponse": {
-                "type": "object",
-                "properties": {
-                    "code": {"type": "integer"},
-                    "message": {"type": "string"},
-                    "data": {
-                        "$ref": "#/definitions/CurrentWeather"
-                    }
-                }
-            },
-            "CurrentWeather": {
-                "type": "object",
-                "properties": {
-                    "temperature": {"type": "number"}
+                    "responses": {"200": {"description": "Success"}}
                 }
             }
         }

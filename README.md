@@ -5,7 +5,7 @@
 
 ## Base commands
 - install dependencies: `pip install -r requirements.txt`
-- run: `python main.py`
+- run: `source venv/bin/activate` + `python main.py`
 
 ## Environment variables
 `.env` example:
