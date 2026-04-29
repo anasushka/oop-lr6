@@ -1,3 +1,5 @@
+from typing import List
+
 import pytest
 from service.weather_service import WeatherService
 from unittest.mock import MagicMock
@@ -34,3 +36,18 @@ def test_get_weather_by_unknown_city():
 
     with pytest.raises(ValueError):
         service.get_weather_by_city("Moscow")
+
+def test_get_multiple_weather():
+    mock_provider = MagicMock()
+    mock_provider.get_weather.return_value = {"temp": 20, "provider": "Mock"}
+    
+    service = WeatherService(provider=mock_provider)
+
+    cities = ["Minsk", {"lat": 51.5074, "lon": -0.1278}]  # Minsk и координаты Лондона
+
+    results = service.get_weather_multi(cities)
+    
+    assert len(results) == 2
+    assert results[0]["city"] == "Minsk"
+    assert results[1]["lat"] == 51.5074
+    assert mock_provider.get_weather.call_count == 2
